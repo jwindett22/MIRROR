@@ -22,3 +22,7 @@ To run it on your own computer, the page must be served by a web server (opening
 ## Files
 
 `index.html` holds the page and the model. The `*data.js` files are the data layers (buildings, roads, classes, parking, terrain, trees and so on); `aerial/` and `cams/` hold imagery.
+
+## Building extensions
+
+`colvard/` is a single-building extension: Colvard North and South floor by floor, with a walkable 3D interior and exterior and a drone view. It is linked from the "Day at a glance" card and served at `https://jwindett22.github.io/MIRROR/colvard/`. Office numbers are not shown or stored. Its 3D library (three.js) loads from a public CDN.

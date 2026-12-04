@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colvard Interiors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout: a clock bar, then a three-part working row (floor stack | selected floor plan | rooms on that floor), then notes. Same faces and greens as MIRROR so the two read as one project. */
+:root{
+  --bg:#f4f3ee; --panel:#ffffff; --fg:#1c2622; --muted:#5d6a63; --line:#d9d6cb; --green:#005035; --gold:#a49665;
+  --h0:#e6ece7; --h1:#b9d8c3; --h2:#6fb58d; --h3:#2b8a5c; --h4:#005035; --over:#c4302b;
+  --teach:#f0e8c9; --teach-e:#a49665; --rlab:#dde3ef; --study:#e8e1ef; --gen:#ebe6da; --corr:#f7f6f1; --stair:#c9d2d9; --elev:#aeb9c3; --rest:#dbe7ea; --svc:#e4e2d9; --office:#d5d3cb; --wall:#7b837e; --door:#9aa19c; --ghost:#c9c5b8;
+  --r1:#1f9d55; --r2:#c0399f; --exit:#c4302b;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif; --body:"Source Sans 3","Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --bg:#141a17; --panel:#1c2420; --fg:#e8ede9; --muted:#a8b3ac; --line:#34403a; --green:#6fc08f; --gold:#d9c98a;
+  --h0:#26302b; --h1:#2f5a43; --h2:#3f8a62; --h3:#63b98a; --h4:#a8e6c2; --over:#f07a6e;
+  --teach:#4a4430; --teach-e:#d9c98a; --rlab:#2c3445; --study:#372f42; --gen:#38352c; --corr:#202824; --stair:#3d4850; --elev:#55626d; --rest:#2b3a3e; --svc:#2c302b; --office:#333a36; --wall:#8f9a94; --door:#6f7a74; --ghost:#3e4a44;
+  --r1:#5fd38d; --r2:#ee86d2; --exit:#f07a6e;}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#141a17; --panel:#1c2420; --fg:#e8ede9; --muted:#a8b3ac; --line:#34403a; --green:#6fc08f; --gold:#d9c98a;
+  --h0:#26302b; --h1:#2f5a43; --h2:#3f8a62; --h3:#63b98a; --h4:#a8e6c2; --over:#f07a6e;
+  --teach:#4a4430; --teach-e:#d9c98a; --rlab:#2c3445; --study:#372f42; --gen:#38352c; --corr:#202824; --stair:#3d4850; --elev:#55626d; --rest:#2b3a3e; --svc:#2c302b; --office:#333a36; --wall:#8f9a94; --door:#6f7a74; --ghost:#3e4a44;
+  --r1:#5fd38d; --r2:#ee86d2; --exit:#f07a6e;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45}
+.wrap{max-width:1320px;margin:0 auto;padding:18px 18px 40px;display:flex;flex-direction:column;gap:14px}
+header h1{font-family:var(--display);font-weight:700;font-size:26px;letter-spacing:.01em;margin:0;text-wrap:balance}
+header p{margin:4px 0 0;color:var(--muted);max-width:70ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+h2{font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.bar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+.clock{font-family:var(--display);font-weight:700;font-size:30px;font-variant-numeric:tabular-nums;min-width:118px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--fg);font:600 13px var(--display);padding:7px 11px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--green);color:var(--panel)}
+button.act{border:1px solid var(--line);background:var(--panel);color:var(--fg);font:600 13px var(--display);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.act.on{background:var(--green);color:var(--panel);border-color:var(--green)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.time{flex:1 1 260px;display:flex;align-items:center;gap:8px;min-width:220px}
+.time input{flex:1;accent-color:var(--green)}
+.time span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.now{display:flex;gap:22px;flex-wrap:wrap;margin-left:auto}
+.now div{display:flex;flex-direction:column}
+.now b{font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums;line-height:1.1}
+.now small{color:var(--muted);font-size:12px}
+.work{display:grid;grid-template-columns:150px minmax(0,1fr) 330px;gap:14px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:8px}
+.fl{display:grid;grid-template-columns:1fr;gap:2px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:6px 8px;cursor:pointer;text-align:left;color:var(--fg);font-family:var(--body)}
+.fl.on{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.fl .t{display:flex;justify-content:space-between;align-items:baseline;font:600 13px var(--display)}
+.fl .t small{font:400 11px var(--body);color:var(--muted)}
+.fl svg{width:100%;height:auto;display:block}
+.fl .n{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.plan{position:relative}
+.plan svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.planhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.planhead h3{font-family:var(--display);font-size:18px;margin:0}
+.planhead span{color:var(--muted);font-size:13px}
+.lbl{font-family:var(--display);font-weight:700;fill:var(--fg);text-anchor:middle;dominant-baseline:central;pointer-events:none;paint-order:stroke;stroke:var(--panel);stroke-width:.09px}
+.lbl.s{font-weight:600;fill:var(--muted)}
+#wview{position:relative}#wdr{position:absolute;right:10px;bottom:118px;display:none;grid-template-columns:1fr 1fr;gap:6px;z-index:2}#wdr button{width:38px;height:38px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);font-size:17px;cursor:pointer;touch-action:none}#wgo{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:60%}#wgo button{box-shadow:0 1px 6px rgba(0,0,0,.25)}#walk canvas{display:block;border-radius:6px}.whead{position:absolute;left:10px;top:10px;right:10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;pointer-events:none}.whead span{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 9px;font:600 13px var(--display)}.whead button{pointer-events:auto}#wmini{position:absolute;left:10px;bottom:10px;border:1px solid var(--line);border-radius:6px;width:190px;height:130px}#wpad{position:absolute;right:10px;bottom:10px;display:grid;grid-template-columns:repeat(3,40px);gap:4px}#wpad button{height:40px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:6px;font-size:16px;cursor:pointer;touch-action:none}#whud{margin:8px 0 0}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 9px;font-size:13px;max-width:270px;box-shadow:0 4px 14px rgba(0,0,0,.18);display:none;z-index:3}
+.tip b{display:block;font-family:var(--display);font-size:13px}
+.tip small{color:var(--muted)}
+.rooms{display:flex;flex-direction:column;gap:9px}
+.rm{display:grid;grid-template-columns:54px 1fr auto;gap:2px 8px;align-items:center;font-size:13px}
+.rm b{font-family:var(--display);font-variant-numeric:tabular-nums}
+.rm .c{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm .v{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}
+.rm .m{grid-column:2/4;height:7px;background:var(--h0);position:relative;border-radius:2px;overflow:hidden}
+.rm .m i{position:absolute;left:0;top:0;bottom:0;background:var(--h3)}
+.rm .m.full i{background:var(--h4)}
+.rm.idle .c{color:var(--muted)}
+.empty{color:var(--muted);font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:14px;height:11px;border:1px solid var(--wall);vertical-align:-1px;margin-right:4px}
+.legend .ramp i{margin-right:0;border-left-width:0}.legend .ramp i:first-child{border-left-width:1px}
+canvas{width:100%;height:74px;display:block}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.notes p,.notes li{font-size:14px;margin:0 0 6px}
+.notes ul{margin:0;padding-left:18px}
+@media (max-width:1020px){.work{grid-template-columns:1fr}.stack{flex-direction:row;overflow-x:auto}.fl{min-width:112px}.now{margin-left:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div style="background:#7a5200;color:#fff;font:600 13.5px/1.35 system-ui,sans-serif;padding:7px 14px;text-align:center">Prototype for feedback, part of MIRROR. People inside are simulated from the class schedule, not tracked. Best in a computer browser. <a href="../" style="color:#fff;text-decoration:underline">Back to the MIRROR campus map</a></div>
+<div class="wrap">
+  <header>
+    <h1>Colvard Interiors</h1>
+    <p>A single-building test for MIRROR. Colvard North and South, floor by floor, with each scheduled classroom filling and emptying from the Fall 2026 class schedule. Offices are drawn without their numbers. Use Walk in 3D to start above the building, see where it sits, then come down and walk through a floor.</p>
+  </header>
+
+  <div class="card bar">
+    <div class="clock" id="clock">10:00 am</div>
+    <div class="seg" id="days" role="group" aria-label="Day of the week"></div>
+    <button class="act" id="play" aria-pressed="false">Play</button>
+    <div class="time"><span>7 am</span><input id="t" type="range" min="420" max="1320" step="5" value="600" aria-label="Time of day"><span>10 pm</span></div>
+    <div class="now">
+      <div><b id="nIn">0</b><small>students in class in Colvard</small></div>
+      <div><b id="nRooms">0</b><small>scheduled rooms in use</small></div>
+      <div><b id="nPeak">0</b><small id="nPeakL">peak today</small></div>
+    </div>
+  </div>
+
+  <div class="work">
+    <div class="stack" id="stack" aria-label="Floors"></div>
+
+    <div class="card plan" id="plancard">
+      <div class="planhead"><h3 id="ptitle">Fifth floor</h3><span id="psub"></span>
+        <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="act" id="walkbtn" aria-pressed="false">Walk in 3D</button><button class="act" id="evac" aria-pressed="false">Evacuation routes</button><button class="act" id="nums" style="display:none"></button></span></div>
+        <p id="numsnote" style="display:none"></p>
+      <svg id="plan" role="img" aria-label="Floor plan of the selected floor"></svg>
+      <div id="walk" style="display:none">
+        <div id="wview">
+        <div class="whead"><span id="wwhere">Outside</span><span style="display:flex;gap:8px;background:none;border:0;padding:0;pointer-events:auto"><button class="act" id="wtour" type="button" hidden>Tour</button><button class="act" id="wdrone" type="button">Drone</button><button class="act" id="wspeed" type="button">Speed 1×</button><button class="act" id="wreset" type="button">Start over outside</button></span></div>
+        <div id="wgo" aria-live="polite"></div>
+        <canvas id="wmini" width="190" height="130" aria-hidden="true"></canvas>
+        <div id="wdr" aria-label="Drone height"><button type="button" data-k="rise" aria-label="Climb">⤒</button><button type="button" data-k="sink" aria-label="Descend">⤓</button></div>
+        <div id="wpad" aria-label="Move"><button type="button" data-k="left" aria-label="Turn left">↺</button><button type="button" data-k="up" aria-label="Forward">▲</button><button type="button" data-k="right" aria-label="Turn right">↻</button><button type="button" data-k="down" aria-label="Back" style="grid-column:2">▼</button></div>
+        </div>
+        <p class="empty" id="whud"></p>
+      </div>
+      <div class="tip" id="tip"></div>
+      <div class="legend" style="margin-top:10px">
+        <span class="ramp">Scheduled room, seats in use: <i style="background:var(--h0)"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i> empty to full</span>
+        <span><i style="background:var(--teach);border-color:var(--teach-e)"></i>classroom or teaching lab with nothing scheduled this term</span>
+        <span><i style="background:var(--rlab)"></i>research lab</span>
+        <span><i style="background:var(--study)"></i>study</span>
+        <span><i style="background:var(--office)"></i>office (no number shown)</span>
+        <span><i style="background:var(--gen)"></i>lounge, meeting, other use</span>
+        <span><i style="background:var(--stair)"></i>stairs</span>
+        <span><i style="background:var(--elev)"></i>elevator</span>
+        <span><i style="background:var(--rest)"></i>restroom</span>
+        <span><i style="background:var(--svc)"></i>mechanical, custodial</span>
+        <span style="color:var(--exit);font-weight:600">● exit</span>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card"><h2 id="rtitle">Scheduled rooms on this floor</h2><div class="rooms" id="rooms"></div></div>
+      <div class="card"><h2>Students in class in Colvard through the day</h2><canvas id="spark" aria-label="Students in class by time of day"></canvas><div class="empty" id="sparknote"></div></div>
+      <div class="card" id="offcard"><h2>Scheduled in Colvard, not on these plans</h2><div class="rooms" id="offplan"></div></div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <div class="card"><h2>What this shows</h2>
+      <ul>
+        <li>Floor 1 is drawn from the university's current floor plan for Colvard (Facilities floor plan report 0032.01, dated November 18, 2026). Floors 2 to 5 still come from the emergency evacuation floor plans for building 0032: Colvard South floors 3 and 4, and Colvard North floors 2 and 5.</li>
+        <li>A room is counted as full of the students enrolled in the section meeting there. Attendance is assumed to be 100%, so real rooms run a little emptier.</li>
+        <li>The building outline is the Colvard footprint MIRROR uses (Mecklenburg County building footprints). Each floor is scaled from the room areas printed on its plan and placed inside that outline.</li>
+      </ul></div>
+    <div class="card"><h2>What is left out on purpose</h2>
+      <ul>
+        <li>Office numbers are not shown or stored. Each office is drawn as a plain room so walls and doors make sense.</li>
+        <li>Only classrooms and teaching labs carry a room number.</li>
+        <li>Fire extinguishers, pull stations and alarm panels on the source plans are not drawn. Exits and the posted routes appear with the Evacuation routes button. The floor 1 plan is not an evacuation plan, so floor 1 shows its outside doors but no posted routes.</li>
+      </ul></div>
+    <div class="card"><h2>Limits of this test</h2>
+      <ul>
+        <li id="missnote"></li>
+        <li>Placement north to south uses the wing depths on the plans; east to west uses the elevator shaft as the common point between floors. Expect errors of a metre or two.</li>
+        <li>Sections that meet together in one room are added, so a cross-listed pair can show more students than seats.</li>
+        <li>Floor 1 is current as of November 18, 2026. The plans for floors 2 to 5 carry no survey coordinates and no date; the folder they came from was last updated in 2022 and 2023, so renovations since then are missing on those floors.</li>
+        <li>The west entry on floor 1 is built as Jason described it and as the plan draws it: a flat entrance into a short hall that sits about 1.4 m below floor 1, with the corner suite on the hall's level. A short flight goes up to floor 1; beside its top, a second flight turns back and rises over the hall to floor 3. The 1.4 m comes from counting the seven treads drawn on the plan (eight risers), and the lidar ground outside the door is at the hall's level.</li>
+        <li>In the 3D walk one floor is built at a time. Step into a stairwell, or stand by the elevator, and buttons appear to take you to the other floors of that wing. On a breezeway gallery outside another floor's doors, a button takes you in at that floor. Each wing's stairs and elevator reach only that wing's floors, as the plans show. Seated figures show enrolment, and nobody else moves yet.</li>
+        <li>The ground in the 3D walk is real: USGS 3DEP lidar elevation, with a contour line every 2 m. Colvard sits near the top of campus. The ground is about 720 ft above sea level at the west entry, 724 ft along the lake side and the east end, 729 ft in the breezeway and 733 ft beside the North wing. An earlier version of this page used a grid that was stretched north to south and sat up to 50 m out of place; this one is checked against USGS point readings.</li>
+        <li>Colvard is two parallel wings with an open breezeway between them, and each wing has its own floors. The South wing is floors 1, 3 and 4. The North wing, uphill, is floors 2 and 5. The plans show this: there are five plans in all, each covers one wing, and each wing has its own elevator.</li>
+        <li>Floor heights are estimates, not from drawings. The west entry hall is set at the ground outside its door, and floor 1 sits 1.4 m above the hall, which also puts it level with the ground at the lake-side and east doors. Floor 2 is set at the ground beside the North wing, 2.85 m above floor 1. South storeys are taken as 3.7 m and the North storey as 4.75 m, which puts floor 3 at 3.7 m, floor 4 at 7.4 m and floor 5 at 7.6 m above floor 1.</li>
+        <li>The outside of both wings is drawn from 20 photographs Jason took on November 30, 2026: blue curtain-wall glass round the top storey, orange glazed tile below it, white glazed tile on the walls that face the breezeway and under the two overhangs, and darker glass at ground level. Each wing is built storey by storey from its own floor plans, so the upper storeys overhang at the west end of the South wing and the east end of the North wing. The photographs carried no position data, so which stretch of wall gets which treatment was read off them by eye. The stepped glass on the north side of the North wing, the heights of the window bands, and the positions of the flagpole and the two ground signs are the least certain. Ramps, handrails, planters and rooftop equipment are not drawn. The university mark is left off the signs.</li>
+        <li>The breezeway between the wings is drawn from Jason's photographs of November 30, 2026, with positions taken from the plans where the plans have them. From the plans: a gallery along each wing at the top level (floors 4 and 5), a terrace across each end and a bridge wherever doors on floors 4 and 5 line up, the gallery set back in the South wing's recess at floor 3, and the doors each stair serves. From the photographs: a solid white roof on a white steel frame a storey above the wings, glazing with coloured film between each wing's roof and the canopy roof, columns with two-colour bases, brick paving in a concrete grid, and at each end a concrete stair up to a landing outside floor 3, a steel flight on up to the floor 4 gallery, and a long flight from the paving to the nearest top bridge. Each pair of floor 2 doors on the North wing has a landing at door level against the wall: steps run along the wall up to it from the building-end side, and a ramp leaves the other side, runs along the wall, turns back on itself and comes down on the breezeway side. A pretzel stand stands by the east steps. The South wing's floor 1 doors sit about 1.3 m below the paving, so a lower walk runs along that wall from steps at the west end to steps at the east end, with a ramp coming down beside each flight of steps on the breezeway side; the double doors at the foot of each flight open into the floor 1 corridor. Where each stair starts and ends along the breezeway, the ramp lengths and the stair widths are estimates. The painted murals on the concrete stairs are shown as a stand-in pattern, not the real artwork. Tables, chairs and whiteboards are not drawn. You can walk every stair, ramp and bridge.</li>
+        <li>Outdoor stairs around the building come from the campus stairs list built for MIRROR: stairways OpenStreetMap maps, with their rise from lidar, and stretches the lidar flags as probable steps (drawn in tan). Only one mapped stairway is at Colvard itself, off the north-west corner. The stairs inside the breezeway are under its roof, so the lidar cannot see them and no map draws them; they are built from photographs, and the ground under the roof is the lidar surface carried across from both ends.</li>
+        <li>One office on floor 1 is furnished as a test of interior detail, from five photographs taken on November 30, 2026. The office-hours sign on its door is a stand-in with no name or times. Desk, chairs, couch, bookcases, the glazed panel onto the outside recess, the closet door and the entry door are placed by eye. Personal photographs, diplomas, posters and the flags are drawn as plain stand-ins, and the room's number is not stored. No other office is furnished.</li>
+        <li>Outside doors: the walk shows one floor at a time, and only that floor's doors stand open. The doors of every other floor are drawn closed, and walking into one switches the page to that floor so you can carry on inside; a "Go in at floor …" button also appears when you stand at one. Drone lifts the camera off the floor to fly anywhere, through walls included, and Tour flies a set route round both wings and through the breezeway.</li>
+        <li>Hechenbleikner Lake, in front of the building, is drawn from the MIRROR map as a point of reference.</li>
+        <li>Walls in 3D follow the room outlines. Each doorway is framed in brown and sits where the plan draws a door swing; where a room has no readable swing, the door leaf on the plan is used instead. A few small rooms still have no doorway. Wall height inside is a stand-in, not measured.</li>
+      </ul></div>
+  </div>
+</div>
+
+<script src="colvard-data.js"></script>
+<script>
+(function(){
+  var D=window.COLVARD,NS='http://www.w3.org/2000/svg';
+  var DAYS=[['M','Mon'],['T','Tue'],['W','Wed'],['R','Thu'],['F','Fri']];
+  var state={day:1,t:600,floor:4,play:false,evac:false};
+  var CATN={class:'Classroom',clab:'Teaching lab',csvc:'Classroom support',rlab:'Research lab',study:'Study room',general:'Lounge, meeting or other use',corr:'Corridor',stair:'Stairs',elev:'Elevator',rest:'Restroom',service:'Mechanical or custodial',office:'Office',blank:'Space with no label on the plan'};
+  var CATF={class:'--teach',clab:'--teach',csvc:'--teach',rlab:'--rlab',study:'--study',general:'--gen',corr:'--corr',stair:'--stair',elev:'--elev',rest:'--rest',service:'--svc',office:'--office',blank:'--svc'};
+  function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+  function pts(P){return P.map(function(q){return q[0]+','+q[1];}).join(' ');}
+  function fmt(m){var h=Math.floor(m/60),mm=m%60,ap=h>=12?'pm':'am',h12=h%12||12;return h12+':'+(mm<10?'0':'')+mm+' '+ap;}
+  function heat(f){return 'var('+(f<=0?'--h0':f<.3?'--h1':f<.6?'--h2':f<.85?'--h3':'--h4')+')';}
+  function cen(P){var a=0,x=0,y=0;for(var i=0,j=P.length-1;i<P.length;j=i++){var c=P[j][0]*P[i][1]-P[i][0]*P[j][1];a+=c;x+=(P[j][0]+P[i][0])*c;y+=(P[j][1]+P[i][1])*c;}if(Math.abs(a)<1e-6)return P[0];return [x/(3*a),y/(3*a)];}
+  function parea(P){var a=0;for(var i=0,j=P.length-1;i<P.length;j=i++)a+=(P[j][0]+P[i][0])*(P[j][1]-P[i][1]);return Math.abs(a/2);}
+  function bbox(P){var b=[1e9,1e9,-1e9,-1e9];P.forEach(function(q){if(q[0]<b[0])b[0]=q[0];if(q[1]<b[1])b[1]=q[1];if(q[0]>b[2])b[2]=q[0];if(q[1]>b[3])b[3]=q[1];});return b;}
+
+  // schedule: meetings by room; a room's load at (day, minute)
+  var BYROOM={};D.meet.forEach(function(m){(BYROOM[m[0]]=BYROOM[m[0]]||[]).push(m);});
+  for(var k in BYROOM)BYROOM[k].sort(function(a,b){return a[5]-b[5];});
+  function nowIn(room,d,t){var L=BYROOM[room]||[],dc=DAYS[d][0],on=[],next=null;L.forEach(function(m){if(m[7].indexOf(dc)<0)return;if(t>=m[5]&&t<m[6])on.push(m);else if(m[5]>t&&(!next||m[5]<next[5]))next=m;});var n=0;on.forEach(function(m){n+=m[3];});return {n:n,on:on,next:next,cap:L.length?L[0][4]:0};}
+  var ONPLAN={};D.floors.forEach(function(f){f.rooms.forEach(function(r){if(r.s)ONPLAN[r.n]=f.level;});});
+  var OFFPLAN=Object.keys(BYROOM).filter(function(r){return !ONPLAN[r];}).sort();
+  function total(d,t,level){var n=0,rooms=0;for(var r in BYROOM){if(level&&ONPLAN[r]!==level)continue;var x=nowIn(r,d,t);n+=x.n;if(x.n>0)rooms++;}return {n:n,rooms:rooms};}
+
+  var CI=window.CI={D:D,FB:bbox(D.footprint),state:state,nowIn:nowIn,BYROOM:BYROOM,CATN:CATN};
+  // floor stack (top floor first, like a section through the building)
+  var FB=bbox(D.footprint),stack=document.getElementById('stack'),minis={};
+  D.floors.slice().sort(function(a,b){return b.level-a.level;}).forEach(function(f){
+    var b=document.createElement('button');b.className='fl';b.type='button';b.setAttribute('data-l',f.level);
+    b.innerHTML='<span class="t">Floor '+f.level+' <small>'+f.wing+'</small></span>';
+    var s=el('svg',{viewBox:(FB[0]-.6)+' '+(FB[1]-.6)+' '+(FB[2]-FB[0]+1.2)+' '+(FB[3]-FB[1]+1.2),'aria-hidden':'true'});
+    el('polygon',{points:pts(D.footprint),fill:'none',stroke:'var(--ghost)','stroke-width':.35},s);
+    el('polygon',{points:pts(f.outline),fill:'var(--corr)',stroke:'var(--wall)','stroke-width':.25},s);
+    var els=[];f.rooms.forEach(function(r){if(!r.s)return;els.push([r,el('polygon',{points:pts(r.p),fill:'var(--h0)',stroke:'var(--wall)','stroke-width':.12},s)]);});
+    b.appendChild(s);var n=document.createElement('span');n.className='n';b.appendChild(n);
+    b.addEventListener('click',function(){state.floor=f.level;buildPlan();render();if(CI.walk)CI.walk.floor();});
+    stack.appendChild(b);minis[f.level]={btn:b,els:els,n:n};
+  });
+
+  // main plan
+  var svg=document.getElementById('plan'),tip=document.getElementById('tip'),card=document.getElementById('plancard'),planEls=[],evG=null;
+  function showTip(ev,html){tip.innerHTML=html;tip.style.display='block';var r=card.getBoundingClientRect(),x=ev.clientX-r.left+14,y=ev.clientY-r.top+14;if(x+280>r.width)x=Math.max(4,ev.clientX-r.left-14-tip.offsetWidth);tip.style.left=x+'px';tip.style.top=y+'px';}
+  function hideTip(){tip.style.display='none';}
+  function roomTip(r){if(r.s){var x=nowIn(r.n,state.day,state.t),h='<b>Room '+r.n+'</b>'+CATN[r.c]+' · '+x.cap+' seats';if(x.on.length)x.on.forEach(function(m){h+='<br>'+m[1]+' '+m[2]+'<br><small>'+m[3]+' enrolled · '+fmt(m[5])+' to '+fmt(m[6])+'</small>';});else h+='<br><small>'+(x.next?'Free until '+fmt(x.next[5])+' ('+x.next[1]+')':'No more classes today')+'</small>';return h;}
+    if(r.n)return '<b>Room '+r.n+'</b>'+CATN[r.c]+' · about '+r.a+' m²<br><small>Nothing scheduled here in Fall 2026</small>';
+    if(r.c==='office')return '<b>Office</b><small>Office numbers are not shown</small>';
+    return '<b>'+CATN[r.c]+'</b>about '+r.a+' m²';}
+  function buildPlan(){
+    var f=D.floors.filter(function(x){return x.level===state.floor;})[0];
+    while(svg.firstChild)svg.removeChild(svg.firstChild);planEls=[];
+    var b=bbox(f.outline),pad=1.1,vx=FB[0]-pad,vw=FB[2]-FB[0]+2*pad,vy=b[1]-pad,vh=b[3]-b[1]+2*pad;
+    svg.setAttribute('viewBox',vx+' '+vy+' '+vw+' '+vh);
+    var cp=el('clipPath',{id:'vp'},el('defs',{},svg));el('rect',{x:vx,y:vy,width:vw,height:vh},cp);
+    el('polygon',{points:pts(D.footprint),fill:'none',stroke:'var(--ghost)','stroke-width':.12,'stroke-dasharray':'.35 .25','clip-path':'url(#vp)'},svg);
+    el('polygon',{points:pts(f.outline),fill:'var(--corr)',stroke:'none'},svg);
+    f.rooms.slice().sort(function(a,b){return parea(b.p)-parea(a.p);}).forEach(function(r){var e=el('polygon',{points:pts(r.p),fill:r.s?'var(--h0)':'var('+CATF[r.c]+')',stroke:r.s?'var(--green)':(r.n?'var(--teach-e)':'var(--wall)'),'stroke-width':r.s?.11:.05,'stroke-linejoin':'round'},svg);
+      e.addEventListener('pointermove',function(ev){showTip(ev,roomTip(r));});e.addEventListener('pointerleave',hideTip);if(r.s)planEls.push([r,e]);});
+    f.stairs.forEach(function(l){el('polyline',{points:pts(l),fill:'none',stroke:'var(--wall)','stroke-width':.03,opacity:.7,'pointer-events':'none'},svg);});
+    f.doors.forEach(function(l){el('polyline',{points:pts(l),fill:'none',stroke:'var(--door)','stroke-width':.035,'pointer-events':'none'},svg);});
+    el('polygon',{points:pts(f.outline),fill:'none',stroke:'var(--wall)','stroke-width':.13,'stroke-linejoin':'round','pointer-events':'none'},svg);
+    f.rooms.forEach(function(r){if(!r.n)return;var c=cen(r.p),bb=bbox(r.p),w=Math.min(bb[2]-bb[0],(bb[3]-bb[1])*2.4),fs=Math.max(.16,Math.min(r.s?.5:.36,.78*w/(r.n.length*.62)));if(w<.75&&!r.s)return;el('text',{x:c[0],y:c[1],'class':'lbl'+(r.s?'':' s'),'font-size':fs},svg).textContent=r.n;});
+    if(window.COLVARD_NUMS&&state.nums!==false){var shown={};f.rooms.forEach(function(r){if(r.n)shown[r.n]=1;});(window.COLVARD_NUMS[f.id]||[]).forEach(function(q){if(shown[q[2]])return;el('text',{x:q[0],y:q[1],'class':'lbl s','font-size':q[2].length>5?.17:.2},svg).textContent=q[2];});
+      var ob=bbox(f.outline),mx=(ob[0]+ob[2])/2,south=f.wing==='South';el('text',{x:mx,y:ob[1]-.85,'class':'lbl','font-size':.3},svg).textContent=south?'NORTH side · breezeway, facing Colvard North':'NORTH side · back of the building';el('text',{x:mx,y:ob[3]+.85,'class':'lbl','font-size':.3},svg).textContent=south?'SOUTH side · facing the lake':'SOUTH side · breezeway, facing Colvard South';el('text',{x:ob[0]-.3,y:(ob[1]+ob[3])/2,'class':'lbl','font-size':.3,transform:'rotate(-90 '+(ob[0]-.3)+' '+((ob[1]+ob[3])/2)+')'},svg).textContent='WEST';el('text',{x:ob[2]+.3,y:(ob[1]+ob[3])/2,'class':'lbl','font-size':.3,transform:'rotate(90 '+(ob[2]+.3)+' '+((ob[1]+ob[3])/2)+')'},svg).textContent='EAST · Rowe Arts';}
+    evG=el('g',{style:'display:'+(state.evac?'':'none'),'pointer-events':'none'},svg);
+    f.r1.forEach(function(l){el('polygon',{points:pts(l),fill:'var(--r1)',stroke:'var(--r1)','stroke-width':.05},evG);});
+    f.r2.forEach(function(l){el('polygon',{points:pts(l),fill:'var(--r2)',stroke:'var(--r2)','stroke-width':.04},evG);});
+    f.exits.forEach(function(q){el('circle',{cx:q[0],cy:q[1],r:.26,fill:'var(--exit)',stroke:'var(--panel)','stroke-width':.07,'pointer-events':'none'},svg);});
+    // north arrow and scale bar (1 unit = 3.09 m)
+    var sx=vx+.5,sy=vy+vh-.45,ten=10/D.unit_m;el('line',{x1:sx,y1:sy,x2:sx+ten,y2:sy,stroke:'var(--fg)','stroke-width':.08},svg);el('text',{x:sx+ten/2,y:sy-.3,'class':'lbl s','font-size':.36},svg).textContent='10 m';
+    el('path',{d:'M'+(vx+vw-.7)+' '+(vy+1.25)+'l-.22 .55h.44z',fill:'var(--fg)'},svg);el('text',{x:vx+vw-.7,y:vy+.9,'class':'lbl','font-size':.42},svg).textContent='N';
+    document.getElementById('ptitle').textContent='Colvard '+f.wing+', '+f.title.toLowerCase();
+    var nt=f.rooms.filter(function(r){return r.s;}).length,no=f.rooms.filter(function(r){return r.c==='office';}).length;
+    document.getElementById('psub').textContent=nt+' scheduled room'+(nt===1?'':'s')+' · '+no+' offices, drawn without numbers';
+    document.getElementById('rtitle').textContent='Scheduled rooms on floor '+f.level;
+    for(var l in minis)minis[l].btn.className='fl'+(+l===state.floor?' on':'');
+  }
+
+  function roomRow(r,x){var f=x.cap?Math.min(1,x.n/x.cap):0,c=x.on.length?x.on.map(function(m){return m[1];}).join(', '):(x.next?'free until '+fmt(x.next[5]):'done for the day');
+    return '<div class="rm'+(x.on.length?'':' idle')+'"><b>'+r+'</b><span class="c" title="'+c+'">'+c+'</span><span class="v">'+x.n+' / '+x.cap+'</span><span class="m'+(f>=.95?' full':'')+'"><i style="width:'+(100*f)+'%"></i></span></div>';}
+  var spark=document.getElementById('spark'),SER=null,serDay=-1;
+  function series(d){var a=[];for(var t=420;t<=1320;t+=5)a.push(total(d,t).n);return a;}
+  function drawSpark(){var dpr=window.devicePixelRatio||1,w=spark.clientWidth,h=74;spark.width=w*dpr;spark.height=h*dpr;var c=spark.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+    var cs=getComputedStyle(document.documentElement),g=cs.getPropertyValue('--h2').trim(),fg=cs.getPropertyValue('--fg').trim(),mu=cs.getPropertyValue('--muted').trim(),ln=cs.getPropertyValue('--line').trim();
+    var mx=Math.max.apply(null,SER)||1,n=SER.length,X=function(i){return 2+i/(n-1)*(w-4);},Y=function(v){return h-14-(v/mx)*(h-22);};
+    c.strokeStyle=ln;c.lineWidth=1;c.fillStyle=mu;c.font='11px sans-serif';c.textAlign='center';[480,720,960,1200].forEach(function(t){var x=X((t-420)/5);c.beginPath();c.moveTo(x,4);c.lineTo(x,h-14);c.stroke();c.fillText(fmt(t).replace(':00',''),x,h-2);});
+    c.beginPath();c.moveTo(X(0),Y(0));for(var i=0;i<n;i++)c.lineTo(X(i),Y(SER[i]));c.lineTo(X(n-1),Y(0));c.closePath();c.fillStyle=g;c.globalAlpha=.55;c.fill();c.globalAlpha=1;
+    c.beginPath();for(i=0;i<n;i++){if(i)c.lineTo(X(i),Y(SER[i]));else c.moveTo(X(i),Y(SER[i]));}c.strokeStyle=g;c.lineWidth=1.5;c.stroke();
+    var ci=(state.t-420)/5,x=X(ci);c.strokeStyle=fg;c.lineWidth=1.2;c.beginPath();c.moveTo(x,2);c.lineTo(x,h-14);c.stroke();c.fillStyle=fg;c.beginPath();c.arc(x,Y(SER[Math.round(ci)]||0),3,0,6.3);c.fill();}
+
+  function render(){
+    document.getElementById('clock').textContent=fmt(state.t);
+    if(serDay!==state.day){SER=series(state.day);serDay=state.day;var mx=Math.max.apply(null,SER),at=420+5*SER.indexOf(mx);document.getElementById('nPeak').textContent=mx.toLocaleString();document.getElementById('nPeakL').textContent='peak on '+DAYS[state.day][1]+', at '+fmt(at);}
+    var T=total(state.day,state.t);document.getElementById('nIn').textContent=T.n.toLocaleString();document.getElementById('nRooms').textContent=T.rooms+' of '+Object.keys(BYROOM).length;
+    for(var l in minis){var tot=0;minis[l].els.forEach(function(p){var x=nowIn(p[0].n,state.day,state.t);tot+=x.n;p[1].setAttribute('fill',heat(x.cap?x.n/x.cap:0));});minis[l].n.textContent=minis[l].els.length?tot+' in class':'no scheduled rooms';}
+    planEls.forEach(function(p){var x=nowIn(p[0].n,state.day,state.t);p[1].setAttribute('fill',heat(x.cap?x.n/x.cap:0));});
+    var f=D.floors.filter(function(x){return x.level===state.floor;})[0],rs=f.rooms.filter(function(r){return r.s;}).map(function(r){return r.n;}).sort(),h='';
+    rs.forEach(function(r){h+=roomRow(r,nowIn(r,state.day,state.t));});document.getElementById('rooms').innerHTML=h||'<div class="empty">No room on this floor has a class this term.</div>';
+    h='';OFFPLAN.forEach(function(r){h+=roomRow(r,nowIn(r,state.day,state.t));});document.getElementById('offplan').innerHTML=h;document.getElementById('offcard').style.display=OFFPLAN.length?'':'none';
+    drawSpark();if(CI.walk)CI.walk.sync();
+    document.getElementById('sparknote').textContent='Enrolled students in the '+Object.keys(BYROOM).length+' scheduled Colvard rooms, '+DAYS[state.day][1]+'.';
+  }
+
+  // controls
+  var dbox=document.getElementById('days');DAYS.forEach(function(d,i){var b=document.createElement('button');b.type='button';b.textContent=d[1];b.addEventListener('click',function(){state.day=i;sync();render();});dbox.appendChild(b);});
+  function sync(){[].forEach.call(dbox.children,function(b,i){b.className=i===state.day?'on':'';b.setAttribute('aria-pressed',i===state.day);});document.getElementById('t').value=state.t;}
+  document.getElementById('t').addEventListener('input',function(e){state.t=+e.target.value;render();});
+  var timer=null,pb=document.getElementById('play');
+  pb.addEventListener('click',function(){state.play=!state.play;pb.textContent=state.play?'Pause':'Play';pb.className='act'+(state.play?' on':'');pb.setAttribute('aria-pressed',state.play);clearInterval(timer);if(state.play)timer=setInterval(function(){state.t+=5;if(state.t>1320)state.t=420;sync();render();},220);});
+  var nb=document.getElementById('nums');if(!window.COLVARD_NUMS){nb.style.display='none';document.getElementById('numsnote').style.display='none';}nb.addEventListener('click',function(){state.nums=state.nums===false;nb.className='act'+(state.nums?' on':'');nb.setAttribute('aria-pressed',state.nums);document.getElementById('numsnote').style.display=state.nums?'':'none';buildPlan();render();if(CI.walk)CI.walk.floor();});
+  var eb=document.getElementById('evac');eb.addEventListener('click',function(){state.evac=!state.evac;eb.className='act'+(state.evac?' on':'');eb.setAttribute('aria-pressed',state.evac);if(evG)evG.style.display=state.evac?'':'none';});
+  window.addEventListener('resize',drawSpark);
+  var nm=0;OFFPLAN.forEach(function(r){nm+=BYROOM[r].length;});
+  document.getElementById('missnote').textContent=OFFPLAN.length?('Rooms '+OFFPLAN.join(' and ')+' have classes this term ('+nm+' of '+D.meet.length+' Colvard meetings) but do not appear on the plans. The first-floor plan shows office suites where those numbers would be, so the plan predates a renovation or the rooms were renumbered. Their students are counted in the building totals and listed beside the plan.'):'Every scheduled Colvard room was found on the plans.';
+  sync();buildPlan();render();
+})();
+</script>
+<script src="terrain.js"></script>
+<script src="walk.js"></script>
+</body>
+</html>
